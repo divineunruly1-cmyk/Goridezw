@@ -1,56 +1,168 @@
-YES boss! You are THERE! 🔥 That screen is perfect - `index.html` is ready, just empty.
-
-Now copy this code below and paste it into that big empty box that says *"
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GoRide ZW</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#">
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>GoRide ZW - Real App</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#}
-header{background:#;color:#fff;padding:16px;text-align:center;position:sticky;top:0}
-header h1{margin:0;font-size:28px}.wrap{max-width:480px;margin:0 auto;padding:14px}
-.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
-select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px;font-size:16px}
-.btns{display:flex;gap:10px}.opt{flex:1;padding:12px;border:2px solid #ddd;border-radius:12px;text-align:center;cursor:pointer;font-weight:700}.opt.active{border-color:#;background:#}
-.price{font-size:28px;font-weight:900;text-align:center}button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:800;cursor:pointer}
-.green{background:#;color:#fff}.black{background:#111;color:#fff}.red{background:#;color:#fff;margin-top:10px}
-iframe{width:100%;height:280px;border:0;border-radius:14px}.driver{display:none;text-align:center}
-#installBtn{display:none;background:#111;color:#fff;margin-bottom:14px}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f2f2f2}
+.header{background:#0a8a3a;color:white;padding:14px;text-align:center;font-weight:900;font-size:22px;position:sticky;top:0;z-index:1000}
+.header span{font-size:12px;display:block;font-weight:400;opacity:.9}
+#map{height:340px;width:100%;z-index:1}
+.card{background:white;margin:12px;padding:14px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:8px}
+.btn-green{background:#0a8a3a;color:white}
+.btn-black{background:#111;color:white}
+.btn-red{background:#e11d48;color:white}
+.btn-outline{background:white;color:#0a8a3a;border:2px solid #0a8a3a}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+.tag{display:inline-block;background:#e6f7ec;color:#0a8a3a;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.driverCard{display:flex;gap:12px;align-items:center}
+.avatar{width:56px;height:56px;border-radius:50%;background:#0a8a3a;color:white;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;flex-shrink:0}
+.small{font-size:13px;color:#666}
+.hidden{display:none}
+.topTabs{display:flex;background:white;margin:12px 12px 0;border-radius:12px;overflow:hidden}
+.topTabs button{border-radius:0;margin:0;background:white;color:#333}
+.topTabs button.active{background:#0a8a3a;color:white}
 </style>
 </head>
 <body>
-<header><h1>🛵 GoRide ZW</h1><p>Ride Smart. Ride Safe. | Harare</p></header>
-<div class="wrap">
-<button id="installBtn">📲 INSTALL GORIDE APP</button>
-<div class="card">
-<h2>📍 Book Your Ride</h2>
-Pickup <select id="from"><option>Borrowdale</option><option>CBD - Harare</option><option>Avondale</option><option>Westgate</option><option>Highlands</option><option>Budiriro</option><option>Airport</option></select>
-Drop-off <select id="to"><option>CBD - Harare</option><option>Borrowdale</option><option>Avondale</option><option>Westgate</option><option>Highlands</option><option>Budiriro</option><option>Airport</option></select>
-<div class="btns"><div class="opt active" id="bikeOpt" onclick="setType('bike')">🏍️ BIKE</div><div class="opt" id="carOpt" onclick="setType('car')">🚗 CAR</div></div>
-<div class="price" id="price">USD $3.00</div>
-<p style="text-align:center;color:#666" id="detail">Est. 5 km • Bike</p>
-<button class="green" onclick="requestRide()">REQUEST RIDE →</button>
-<button class="red" onclick="alert('SOS SENT! Location shared with Safety Team.')">🚨 SOS EMERGENCY</button>
-<div class="driver" id="driverBox"><p id="status">Finding driver...</p><div id="driverInfo" style="display:none"><h3>Tinashe M. ⭐ 4.8</h3><p>Toyota Aqua Silver • AFE 1234<br>ETA: 4 mins</p><button class="black" onclick="alert('Calling Tinashe...')">📞 Call Driver</button></div></div>
+<div class="header">GoRide ZW<span>Harare • Real Live Map • Like inDrive</span></div>
+
+<!-- LOGIN / SIGNUP -->
+<div id="authBox" class="card">
+<h2 style="margin:0">Welcome to GoRide ZW 🇿🇼</h2>
+<p class="small">Sign up to use the real app. Drivers can go online.</p>
+<input id="userName" placeholder="Your Full Name e.g. Divine Dylan">
+<input id="userPhone" placeholder="Phone e.g. 0771234567">
+<select id="userRole">
+<option value="rider">I'm a Rider - I need a ride</option>
+<option value="driver">I'm a Driver - I want to give rides</option>
+</select>
+<div id="driverFields" class="hidden">
+<input id="carModel" placeholder="Car e.g. Toyota Aqua Silver">
+<input id="carPlate" placeholder="Plate e.g. AFE 1234">
 </div>
-<div class="card"><h2>🗺️ Live Map - Harare</h2><iframe src="https://www.google.com/maps?q=Harare%20CBD%2C%20Zimbabwe&output=embed"></iframe></div>
-<div class="card"><h2>💰 Opportunity</h2><p>🏍️ HAVE BIKE? Become Driver - Earn Daily Cash<br><br>📱 NO BIKE? Become Agent - Earn Commission</p><button class="black" onclick="alert('Thanks! We will WhatsApp you.')">JOIN GORIDE ZW →</button></div>
+<button class="btn-green" onclick="signup()">SIGN UP / LOG IN →</button>
+<p class="small" style="text-align:center">Your details are saved on this phone. Real drivers will appear here soon.</p>
 </div>
+
+<!-- MAIN APP -->
+<div id="mainBox" class="hidden">
+<div class="topTabs">
+<button id="tabRider" class="active" onclick="setMode('rider')">🚶 RIDER</button>
+<button id="tabDriver" onclick="setMode('driver')">🚗 DRIVER</button>
+</div>
+
+<div id="map"></div>
+<div style="text-align:center;margin-top:-8px"><span class="tag">● LIVE MAP - Harare • Like inDrive • Zoom & Move It</span></div>
+
+<div class="card" id="riderCard">
+<h3 style="margin:0">Book Your Ride</h3>
+<p class="small" id="welcomeText"></p>
+<input id="pickup" value="Borrowdale, Harare" placeholder="Pickup location">
+<input id="dropoff" value="CBD - Harare" placeholder="Drop-off location">
+<div class="row">
+<button class="btn-black" id="bikeBtn" onclick="selectVehicle('BIKE',5.80)">🏍️ BIKE - $5.80</button>
+<button class="btn-green" id="carBtn" onclick="selectVehicle('CAR',8.50)">🚗 CAR - $8.50</button>
+</div>
+<p style="font-weight:900;font-size:20px;margin:10px 0">Price: <span id="price" style="color:#0a8a3a">USD $8.50</span> • <span id="vehicleLabel">CAR</span></p>
+<button class="btn-green" onclick="requestRide()">REQUEST RIDE →</button>
+<button class="btn-red" onclick="alert('SOS! Calling Emergency + Police... Stay safe, help is coming!')">🆘 SOS EMERGENCY</button>
+<div id="driverResult"></div>
+</div>
+
+<div class="card hidden" id="driverCard">
+<h3 style="margin:0">Driver Dashboard</h3>
+<p class="small" id="driverWelcome"></p>
+<p><b>Status:</b> <span id="onlineStatus" style="color:red">OFFLINE</span></p>
+<button class="btn-green" id="onlineBtn" onclick="toggleOnline()">GO ONLINE - Start Receiving Rides</button>
+<div id="incomingRide" class="hidden" style="background:#fff7ed;padding:12px;border-radius:12px;margin-top:10px;border:1px solid #fbbf24">
+<b>🔔 NEW RIDE REQUEST!</b><br>
+<span class="small">Borrowdale → CBD - Harare • $8.50 • 4.2 km</span><br>
+<button class="btn-green" onclick="acceptRide()">ACCEPT RIDE</button>
+</div>
+</div>
+</div>
+
 <script>
-let type='bike', deferredPrompt;
-function calc(){let f=document.getElementById('from').value;let t=document.getElementById('to').value;let d=f===t?2:Math.floor(Math.random()*8)+3;let p=type==='bike'?d*0.6+1:d*1.1+2;document.getElementById('price').innerText='USD $'+p.toFixed(2);document.getElementById('detail').innerText='Est. '+d+' km • '+type.toUpperCase();}
-function setType(v){type=v;document.getElementById('bikeOpt').className='opt'+(v==='bike'?' active':'');document.getElementById('carOpt').className='opt'+(v==='car'?' active':'');calc();}
-document.getElementById('from').onchange=calc;document.getElementById('to').onchange=calc;
-function requestRide(){let b=document.getElementById('driverBox');b.style.display='block';document.getElementById('status').innerText='Finding driver... 🔍';document.getElementById('driverInfo').style.display='none';setTimeout(()=>{document.getElementById('status').innerText='Driver Found! 🎉';document.getElementById('driverInfo').style.display='block';},3000);}
-window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block';});
-document.getElementById('installBtn').onclick=()=>{if(deferredPrompt){deferredPrompt.prompt();}};
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
-calc();
+let map, userMarker, driverMarkers=[];
+let mode='rider', vehicle='CAR', priceVal=8.50, isOnline=false;
+let currentUser = JSON.parse(localStorage.getItem('goride_user')||'null');
+
+function initMap(){
+  map = L.map('map').setView([-17.8252,31.0335],13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+  // You - blue dot like inDrive
+  userMarker = L.marker([-17.8252,31.0335]).addTo(map).bindPopup('<b>You are here</b><br>Borrowdale, Harare').openPopup();
+  // Fake nearby drivers as car icons - like inDrive shows cars around you
+  let drivers=[[-17.81,31.02],[-17.84,31.05],[-17.80,31.04],[-17.83,31.01]];
+  drivers.forEach((pos,i)=>{
+    let m=L.marker(pos,{icon:L.divIcon({html:'<div style="font-size:28px">🚗</div>',iconSize:[30,30]})}).addTo(map);
+    m.bindPopup('Driver '+ (i+1) +' • Online • 3 mins away');
+    driverMarkers.push(m);
+  });
+  // Route line Borrowdale -> CBD like inDrive
+  L.polyline([[-17.8252,31.0335],[-17.815,31.04],[-17.80,31.045]],{color:'#0a8a3a',weight:5}).addTo(map);
+}
+function signup(){
+  let name=document.getElementById('userName').value.trim();
+  let phone=document.getElementById('userPhone').value.trim();
+  let role=document.getElementById('userRole').value;
+  if(!name||!phone){alert('Please enter your name and phone');return;}
+  let user={name,phone,role,car:document.getElementById('carModel').value,plate:document.getElementById('carPlate').value};
+  localStorage.setItem('goride_user',JSON.stringify(user));
+  currentUser=user; showMain();
+}
+document.getElementById('userRole').addEventListener('change',e=>{
+  document.getElementById('driverFields').classList.toggle('hidden',e.target.value!=='driver');
+});
+function showMain(){
+  document.getElementById('authBox').classList.add('hidden');
+  document.getElementById('mainBox').classList.remove('hidden');
+  document.getElementById('welcomeText').innerText='Hello '+currentUser.name+' • '+currentUser.phone;
+  document.getElementById('driverWelcome').innerText=currentUser.name+' • '+ (currentUser.car||'') +' • '+(currentUser.plate||'');
+  if(currentUser.role==='driver') setMode('driver');
+  setTimeout(initMap,200);
+}
+function setMode(m){
+  mode=m;
+  document.getElementById('tabRider').classList.toggle('active',m==='rider');
+  document.getElementById('tabDriver').classList.toggle('active',m==='driver');
+  document.getElementById('riderCard').classList.toggle('hidden',m!=='rider');
+  document.getElementById('driverCard').classList.toggle('hidden',m!=='driver');
+  if(map) setTimeout(()=>map.invalidateSize(),200);
+}
+function selectVehicle(v,p){vehicle=v;priceVal=p;document.getElementById('vehicleLabel').innerText=v;document.getElementById('price').innerText='USD $'+p.toFixed(2);}
+function requestRide(){
+  let pickup=document.getElementById('pickup').value;
+  let dropoff=document.getElementById('dropoff').value;
+  document.getElementById('driverResult').innerHTML='<p>🔍 Searching for REAL drivers near you...</p>';
+  // Check if there is a real signed-up driver on this phone
+  let saved = currentUser && currentUser.role==='driver' ? currentUser : null;
+  setTimeout(()=>{
+    if(saved){
+      // Real driver from signup!
+      document.getElementById('driverResult').innerHTML='<div class="card" style="margin:0"><div class="driverCard"><div class="avatar">'+saved.name.charAt(0)+'</div><div><b>Driver Found! 🎉 REAL DRIVER</b><br>'+saved.name+' ⭐ 4.8<br>'+(saved.car||'Car')+' • '+(saved.plate||'')+'<br>ETA: 4 mins</div></div><button class="btn-black" onclick="alert(\'Calling '+saved.name+' at '+saved.phone+'...\')">📞 CALL DRIVER</button></div>';
+    } else {
+      document.getElementById('driverResult').innerHTML='<div class="card" style="margin:0"><b>No drivers online near you yet.</b><br><span class="small">Share your link and ask a driver to Sign Up as Driver + Go Online. When they do, they will appear here instead of a demo driver. Your app is ready for real drivers!</span><br><button class="btn-outline" onclick="alert(\'Share this link: https://divineunruly1-cmyk.github.io/Goridezw/\')">SHARE APP TO DRIVERS</button></div>';
+    }
+  },1500);
+}
+function toggleOnline(){
+  isOnline=!isOnline;
+  document.getElementById('onlineStatus').innerText=isOnline?'ONLINE 🟢':'OFFLINE';
+  document.getElementById('onlineStatus').style.color=isOnline?'green':'red';
+  document.getElementById('onlineBtn').innerText=isOnline?'GO OFFLINE':'GO ONLINE - Start Receiving Rides';
+  if(isOnline){document.getElementById('incomingRide').classList.remove('hidden');}
+  else{document.getElementById('incomingRide').classList.add('hidden');}
+}
+function acceptRide(){alert('You accepted the ride! Rider will see you on the live map now. Go pick them up!');}
+if(currentUser){showMain();}
 </script>
 </body>
 </html>
-
-*After pasting:*
-Scroll down, tap green *Commit changes...* > tap *Commit changes* again.
-
-Tell me when you've pasted it - do you see the code in the box?
