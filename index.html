@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoRide ZW - Firebase Live</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f172a;color:#fff}
+header{background:#16a34a;padding:14px;text-align:center;font-weight:900;font-size:22px}
+header small{display:block;font-size:12px;font-weight:400}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
+input,select,button{width:100%;padding:13px;border-radius:10px;border:0;margin:6px 0;font-size:16px}
+input,select{background:#0f172a;color:#fff;border:1px solid #334155}
+button{background:#16a34a;color:#fff;font-weight:800;cursor:pointer}
+button.gold{background:#f59e0b;color:#000}button.red{background:#ef4444}button.grey{background:#334155}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.driver{background:#fff;color:#111;border-radius:12px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.badge{background:#dcfce7;color:#166534;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:800}
+#map{height:280px;border-radius:14px;overflow:hidden;background:#ddd}
+.live{color:#4ade80;font-weight:800}
+.hidden{display:none}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head><body>
+<header>🚕 GoRide ZW <small>🇿🇼 Harare • FIREBASE LIVE • All phones connected</small></header>
+<div class="wrap">
+<div class="card">
+<div class="row"><button onclick="show('rider')">🧍 I'M A RIDER</button><button class="gold" onclick="show('driver')">🚗 I'M A DRIVER</button></div>
+<p style="text-align:center;font-size:13px">Live status: <span class="live" id="conn">Connecting to Firebase...</span></p>
+</div>
+
+<div id="riderSec" class="card">
+<h3>Book a Ride - Harare</h3>
+<input id="rName" placeholder="Your Name e.g. Divine">
+<input id="rPhone" placeholder="Phone e.g. 077...">
+<input id="rFrom" placeholder="Pickup - e.g. Avondale, Harare">
+<input id="rTo" placeholder="Drop-off - e.g. CBD, Harare">
+<select id="rCar"><option>Economy - $3 base</option><option>Comfort - $5 base</option><option>XL - 6 Seater - $7 base</option></select>
+<button onclick="bookRide()">REQUEST RIDE - FIND DRIVERS NEAR YOU</button>
+<div id="rideStatus"></div>
+<h4>🟢 Drivers Online NOW in Harare (<span id="dCount">0</span>)</h4>
+<div id="driverList">Searching Firebase...</div>
+</div>
+
+<div id="driverSec" class="card hidden">
+<h3>Driver Dashboard</h3>
+<input id="dName" placeholder="Driver Name">
+<input id="dPhone" placeholder="Phone">
+<input id="dCar" placeholder="Car e.g. Honda Fit - Silver">
+<input id="dPlate" placeholder="Plate e.g. AGG 1234">
+<button id="goBtn" onclick="goOnline()">🟢 GO ONLINE - Harare</button>
+<button class="red hidden" id="offBtn" onclick="goOffline()">🔴 GO OFFLINE</button>
+<h4>📩 Live Ride Requests</h4>
+<div id="reqList">No requests yet. Stay Online.</div>
+</div>
+
+<div class="card"><h3>📍 Live Map - Harare</h3><div id="map"></div><p style="font-size:12px;color:#cbd5e1">Green dot = You. Drivers appear live from Firebase.</p></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,set,onValue,push,remove,update} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const cfg={apiKey:"AIzaSyDuGOMyQfhs2wzjIWnCq8HMOIWdsyRPncY",authDomain:"goridezw.firebaseapp.com",projectId:"goridezw",storageBucket:"goridezw.firebasestorage.app",messagingSenderId:"20786107712",appId:"1:20786107712:web:9e7fb198867218c4dc96a5",measurementId:"G-937H151Q7H",databaseURL:"https://goridezw-default-rtdb.firebaseio.com"};
+const app=initializeApp(cfg); const db=getDatabase(app);
+document.getElementById('conn').textContent="✅ CONNECTED TO FIREBASE - LIVE";
+let myDriverId=localStorage.getItem('goride_driver')||('drv_'+Date.now());
+let myRideId=null; let lat=-17.8252,lng=31.0335;
+let map=L.map('map').setView([lat,lng],13); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+L.marker([lat,lng]).addTo(map).bindPopup("You - Harare").openPopup();
+if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lng=p.coords.longitude;map.setView([lat,lng],14);})}
+window.show=(t)=>{document.getElementById('riderSec').classList.toggle('hidden',t!=='rider');document.getElementById('driverSec').classList.toggle('hidden',t!=='driver');}
+window.bookRide=()=>{const n=document.getElementById('rName').value||'Rider';const f=document.getElementById('rFrom').value||'Avondale';const to=document.getElementById('rTo').value||'CBD';const car=document.getElementById('rCar').value;const r=push(ref(db,'rides'),{rider:n,phone:document.getElementById('rPhone').value,from:f,to:to,car:car,status:'waiting',time:Date.now(),lat,lng});myRideId=r.key;document.getElementById('rideStatus').innerHTML="<b>✅ Ride sent to ALL drivers in Harare! Waiting for driver to accept...</b>";onValue(ref(db,'rides/'+myRideId),s=>{const v=s.val();if(v&&v.status==='accepted'){document.getElementById('rideStatus').innerHTML="🎉 <b>"+v.driverName+" ACCEPTED! "+v.driverCar+" - "+v.driverPlate+" is coming to "+f+"! Call: "+v.driverPhone;alert(v.driverName+" accepted your ride!");}});}
+window.goOnline=()=>{const n=document.getElementById('dName').value||'Driver';localStorage.setItem('goride_driver',myDriverId);set(ref(db,'drivers/'+myDriverId),{name:n,phone:document.getElementById('dPhone').value,car:document.getElementById('dCar').value||'Honda Fit',plate:document.getElementById('dPlate').value||'AGG 0000',lat,lng,online:true,time:Date.now()});document.getElementById('goBtn').classList.add('hidden');document.getElementById('offBtn').classList.remove('hidden');alert("You are ONLINE! All riders in Harare can see you now!");}
+window.goOffline=()=>{remove(ref(db,'drivers/'+myDriverId));document.getElementById('goBtn').classList.remove('hidden');document.getElementById('offBtn').classList.add('hidden');}
+window.acceptRide=(id)=>{const n=document.getElementById('dName').value||'Driver';update(ref(db,'rides/'+id),{status:'accepted',driverName:n,driverPhone:document.getElementById('dPhone').value,driverCar:document.getElementById('dCar').value||'Honda Fit',driverPlate:document.getElementById('dPlate').value||'AGG 0000'});alert("You accepted the ride! Rider will see you on live map now. Go pick them up!");}
+onValue(ref(db,'drivers'),s=>{const v=s.val()||{};const list=document.getElementById('driverList');document.getElementById('dCount').textContent=Object.keys(v).length;list.innerHTML=Object.keys(v).length?Object.keys(v).map(k=>{const d=v[k];return `<div class=driver><div><b>${d.name}</b><br>${d.car} • ${d.plate}<br><span class=badge>● ONLINE</span></div><div>${d.phone}</div></div>`}).join(''):'No drivers online yet. Be the first!';});
+onValue(ref(db,'rides'),s=>{const v=s.val()||{};const box=document.getElementById('reqList');const waiting=Object.keys(v).filter(k=>v[k].status==='waiting');box.innerHTML=waiting.length?waiting.map(k=>{const r=v[k];return `<div class=driver><div><b>${r.rider}</b><br>${r.from} → ${r.to}<br>${r.car}</div><button style=width:100px onclick="acceptRide('${k}')">ACCEPT</button></div>`}).join(''):'No requests yet. Stay Online.';});
+</script></body></html>
