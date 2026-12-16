@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoRide ZW 🇿🇼</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#fff7ed;color:#111}
+.hero{background:linear-gradient(135deg,#16a34a 0%,#22c55e 40%,#facc15 100%);padding:22px 18px 28px;border-radius:0 0 32px 32px;color:#fff;position:relative;overflow:hidden}
+.hero h1{font-size:30px;margin:0;line-height:1.1}.hero h1 span{color:#fef08a}.hero p{opacity:.95;margin:8px 0}
+.hero .bike{font-size:64px;position:absolute;right:14px;top:18px;transform:rotate(-6deg)}
+.pill{background:#fff;color:#111;border-radius:30px;padding:8px;display:flex;margin:14px 0}.pill button{flex:1;border:0;padding:10px;border-radius:22px;background:transparent;font-weight:800}.pill button.on{background:#111;color:#fff}
+.wrap{max-width:480px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,0.06);border:1px solid #fde68a}
+.label{font-size:12px;font-weight:800;color:#888;text-transform:uppercase;letter-spacing:1px}
+input,textarea,select{width:100%;padding:14px;border-radius:14px;border:1.5px solid #fed7aa;background:#fffbeb;margin:6px 0;font-size:15px;outline:none}
+input:focus{border-color:#16a34a}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{width:auto;background:#fef3c7;border:1px solid #fde68a;padding:10px 14px;border-radius:20px;font-weight:700}.chips button.on{background:#16a34a;color:#fff;border-color:#16a34a}
+.priceCard{display:none;background:#111;color:#fff;border-radius:20px;padding:16px;margin:12px 0;text-align:center}.priceCard .big{font-size:34px;font-weight:900;color:#facc15}
+.fareRow{display:flex;align-items:center;justify-content:center;gap:16px}.fareRow button{width:46px;height:46px;border-radius:50%;border:0;background:#facc15;font-size:22px;font-weight:900}
+.bigBtn{background:#16a34a;color:#fff;font-weight:900;padding:16px;border-radius:16px;border:0;width:100%;font-size:17px;box-shadow:0 6px 0 #14532d}
+.bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #14532d}
+.item{background:#fffbeb;border-radius:14px;padding:12px;margin:8px 0;border:1px solid #fed7aa}
+.hidden{display:none}
+a.call{display:block;text-align:center;background:#16a34a;color:#fff;padding:12px;border-radius:12px;text-decoration:none;font-weight:800;margin-top:8px}
+#map{height:170px;border-radius:18px;overflow:hidden;border:2px solid #fde68a}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}.topbar b{font-size:20px}.topbar button{width:38px;height:38px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:18px}
+.menu{position:fixed;top:58px;right:12px;background:#fff;border-radius:16px;padding:8px;z-index:1000;width:210px;box-shadow:0 10px 30px rgba(0,0,0,0.15)}.menu div{padding:12px;border-bottom:1px solid #eee}
+.badge{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head><body>
+<div class="topbar"><b>GoRide <span style="color:#16a34a">ZW</span> 🇿🇼</b><button onclick="document.getElementById('menu').classList.toggle('hidden')">⋮</button></div>
+<div id="menu" class="menu hidden"><div onclick="showDriver()">🏍️ I'm Driver</div><div>🕐 My Trips</div><div>💰 Earnings</div><div>💬 Help</div><div>👤 Profile</div></div>
+
+<div class="hero">
+<div class="bike">🏍️💨</div>
+<h1>Send Anything<br><span>in Harare.</span></h1>
+<p>Bike or Car • Fast • Fair Price • You choose!</p>
+<div style="background:rgba(255,255,255,0.25);border-radius:20px;padding:8px 12px;display:inline-block;font-size:13px;font-weight:800">🔥 12 drivers online now in Harare</div>
+</div>
+
+<div class="wrap">
+<div class="card">
+<div class="pill"><button id="tabBike" class="on" onclick="setTab('BIKE',this)">🏍️ Bike</button><button id="tabCar" onclick="setTab('CAR',this)">🚗 Car</button><button onclick="setTab('RIDE',this)">👤 Ride</button></div>
+
+<label class="label">Pick up from</label>
+<input id="sFrom" placeholder="e.g. Mbare, Harare" oninput="tryPrice()">
+<label class="label">Deliver to</label>
+<input id="sTo" placeholder="e.g. Avondale, Harare" oninput="showSugg(this.value)" onfocus="showSugg('')">
+<div id="suggBox" style="background:#fff;border:1px solid #fed7aa;border-radius:12px;overflow:hidden"></div>
+<div id="map"></div>
+
+<label class="label" style="margin-top:12px;display:block">What's inside?</label>
+<div class="chips" id="chips">
+<button class="on" onclick="pickChip(this,'Documents')">📄 Documents</button>
+<button onclick="pickChip(this,'Food')">🍔 Food</button>
+<button onclick="pickChip(this,'Clothes')">👕 Clothes</button>
+<button onclick="pickChip(this,'Boxes')">📦 Boxes</button>
+<button onclick="pickChip(this,'TV / Fridge')">📺 TV / Fridge</button>
+<button onclick="pickChip(this,'Cement')">🧱 Cement</button>
+</div>
+<textarea id="sGoods" rows="2" placeholder="Add details... e.g. 1 fridge, need 2 guys"></textarea>
+<input id="sPhone" placeholder="Your phone">
+<input id="sKm" type="number" placeholder="KM - e.g. 5" oninput="tryPrice()" style="display:none">
+
+<!-- PRICE ONLY AFTER DESTINATION -->
+<div id="priceCard" class="priceCard">
+<div style="font-size:13px;opacity:.8">✨ YOUR UNIQUE GORIDE PRICE</div>
+<div class="fareRow"><button onclick="changeFare(-0.5)">−</button><div><div class="big" id="fareBig">$0.00</div><div id="fareDetail" style="font-size:13px;opacity:.8">5km • Locked 🔒</div></div><button onclick="changeFare(0.5)">+</button></div>
+<div style="margin-top:8px;font-size:13px">You set the price. Driver accepts. Fair for all! 💚</div>
+</div>
+
+<button class="bigBtn" onclick="sendGoods()">Find My Driver →</button>
+<div id="sendStatus"></div>
+<div id="courierList"></div>
+</div>
+
+<div id="driverBox" class="card hidden">
+<h3>Driver - Go Online</h3>
+<input id="cName" placeholder="Name"><input id="cPhone" placeholder="Phone"><select id="cVeh"><option>🏍️ BIKE</option><option>🚗 CAR</option></select><input id="cPlate" placeholder="Plate">
+<button id="goBtn" class="bigBtn" onclick="goOnline()">Go Online 🟢</button><button id="offBtn" class="bigBtn hidden" style="background:#ef4444" onclick="goOffline()">Go Offline</button><p>💰 Earnings <b id="earn">$0</b></p><div id="reqList"></div>
+</div>
+
+<div class="card" style="text-align:center">
+<b>Why GoRide ZW?</b><br><small>🇿🇼 Made for Harare • No hidden fees • You control price • Call driver anytime</small>
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,set,onValue,push,remove,update} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const cfg={apiKey:"AIzaSyDuGOMyQfhs2wzjIWnCq8HMOIWdsyRPncY",authDomain:"goridezw.firebaseapp.com",projectId:"goridezw",storageBucket:"goridezw.firebasestorage.app",messagingSenderId:"20786107712",appId:"1:20786107712:web:9e7fb198867218c4dc96a5",measurementId:"G-937H151Q7H",databaseURL:"https://goridezw-default-rtdb.firebaseio.com"};
+const app=initializeApp(cfg);const db=getDatabase(app);
+let map=L.map('map',{zoomControl:false}).setView([-17.8252,31.0335],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+let places=["Mbare - Harare","Avondale - Harare","Budiriro 2 - Nzou Drive","Zindoga - Simon Mazorodze","Chitungwiza - Seke Road","Highfield - Mangwende","Glen View - Harare","Borrowdale - Harare","Westgate - Harare","CBD - Harare","Kuwadzana - Harare"];
+let sel="BIKE";let cat="Documents";let curFare=0;let myId=localStorage.getItem('goride_courier')||('cou_'+Date.now());let myEarn=0;
+window.pickChip=(el,c)=>{document.querySelectorAll('#chips button').forEach(b=>b.classList.remove('on'));el.classList.add('on');cat=c;}
+window.showSugg=(v)=>{let box=document.getElementById('suggBox');if(!v){box.innerHTML='';return;}let list=places.filter(p=>p.toLowerCase().includes(v.toLowerCase()));box.innerHTML=list.map(p=>`<div style="padding:12px;border-bottom:1px solid #eee" onclick="pickPlace('${p}')">${p}</div>`).join('');}
+window.pickPlace=(p)=>{document.getElementById('sTo').value=p;document.getElementById('suggBox').innerHTML='';tryPrice();}
+window.setTab=(t,el)=>{document.querySelectorAll('.pill button').forEach(b=>b.classList.remove('on'));el.classList.add('on');sel=t;tryPrice();}
+window.showDriver=()=>{document.getElementById('menu').classList.add('hidden');document.getElementById('driverBox').classList.remove('hidden');window.scrollTo(0,document.body.scrollHeight);}
+window.tryPrice=()=>{let f=document.getElementById('sFrom').value;let t=document.getElementById('sTo').value;if(f.length<3||t.length<3)return;let km=5+Math.floor(Math.random()*4);let base=sel==='BIKE'?1:2;let per=sel==='BIKE'?0.5:1;curFare=base+per*km;document.getElementById('priceCard').style.display='block';document.getElementById('fareBig').textContent="$"+curFare.toFixed(2);document.getElementById('fareDetail').textContent=km+"km • "+cat+" • Locked 🔒 • Fee 5% included";}
+window.changeFare=(d)=>{curFare=Math.max(1,curFare+d);document.getElementById('fareBig').textContent="$"+curFare.toFixed(2);}
+window.sendGoods=()=>{if(curFare===0){alert("Put pickup + drop-off first!");return;}let full=cat+" • "+document.getElementById('sGoods').value;let r=push(ref(db,'goods'),{sender:document.getElementById('sPhone').value||'Customer',phone:document.getElementById('sPhone').value,from:document.getElementById('sFrom').value,to:document.getElementById('sTo').value,goods:full,vehicle:sel,offer:curFare.toFixed(2),status:'waiting',time:Date.now()});let id=r.key;document.getElementById('sendStatus').innerHTML="Finding driver for $"+curFare.toFixed(2)+"...";onValue(ref(db,'goods/'+id),s=>{let v=s.val();if(v&&v.status==='accepted'){document.getElementById('sendStatus').innerHTML="🎉 "+v.courierName+" accepted! <a class=call href='tel:"+v.courierPhone+"'>📞 Call Driver</a>";}if(v&&v.status==='delivered'){document.getElementById('sendStatus').innerHTML="✅ Delivered!";}});}
+window.goOnline=()=>{localStorage.setItem('goride_courier',myId);set(ref(db,'couriers/'+myId),{name:document.getElementById('cName').value||'Driver',phone:document.getElementById('cPhone').value,vehicle:document.getElementById('cVeh').value,plate:document.getElementById('cPlate').value||'',online:true});document.getElementById('goBtn').classList.add('hidden');document.getElementById('offBtn').classList.remove('hidden');}
+window.goOffline=()=>{remove(ref(db,'couriers/'+myId));document.getElementById('goBtn').classList.remove('hidden');document.getElementById('offBtn').classList.add('hidden');}
+window.acceptGoods=(id)=>{update(ref(db,'goods/'+id),{status:'accepted',courierName:document.getElementById('cName').value||'Driver',courierPhone:document.getElementById('cPhone').value,courierVeh:document.getElementById('cVeh').value});}
+window.markDelivered=(id,offer)=>{let o=parseFloat(offer)||0;myEarn+=o*0.95;document.getElementById('earn').textContent="$"+myEarn.toFixed(2);update(ref(db,'goods/'+id),{status:'delivered'});}
+map.on('click',e=>{L.marker(e.latlng).addTo(map).bindPopup("Drop here").openPopup();document.getElementById('sTo').value="Pinned on map";tryPrice();});
+onValue(ref(db,'couriers'),s=>{let v=s.val()||{};document.getElementById('courierList').innerHTML=Object.keys(v).map(k=>{let d=v[k];return `<div class=item><b>${d.name}</b> • ${d.vehicle} • ${d.plate} <span class=badge>● Online</span><br><a class=call href='tel:${d.phone}'>📞 Call</a></div>`}).join('');});
+onValue(ref(db,'goods'),s=>{let v=s.val()||{};let w=Object.keys(v).filter(k=>v[k].status==='waiting'||v[k].status==='accepted');document.getElementById('reqList').innerHTML=w.map(k=>{let r=v[k];return `<div class=item><b>${r.sender}</b> • ${r.vehicle} • <b>$${r.offer}</b><br>${r.goods}<br>${r.from} → ${r.to}<br><a class=call href='tel:${r.phone}'>📞 Call</a><button onclick="acceptGoods('${k}')">Accept</button><button class=green onclick="markDelivered('${k}','${r.offer}')">Done</button></div>`}).join('');});
+</script></body></html>
