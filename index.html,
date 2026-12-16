@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoRide ZW - Requester or Driver</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#0f172a;color:#fff}
+header{background:#f59e0b;color:#000;padding:14px;text-align:center;font-weight:900;font-size:20px}
+header small{display:block;font-size:12px;font-weight:400}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+.card{background:#1e293b;border-radius:16px;padding:16px;margin-bottom:12px}
+input,textarea,select,button{width:100%;padding:13px;border-radius:10px;border:0;margin:6px 0;font-size:16px}
+input,textarea,select{background:#0f172a;color:#fff;border:1px solid #334155}
+button{background:#f59e0b;color:#000;font-weight:800;cursor:pointer}
+button.green{background:#16a34a;color:#fff}button.red{background:#ef4444;color:#fff}button.blue{background:#2563eb;color:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.item{background:#fff;color:#111;border-radius:12px;padding:12px;margin:8px 0}
+.badge{background:#dcfce7;color:#166534;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:800}
+.hidden{display:none}.live{color:#4ade80;font-weight:800}
+#map{height:200px;border-radius:14px;overflow:hidden}
+a.call{display:block;text-align:center;background:#16a34a;color:#fff;padding:12px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:8px}
+.price{background:#fef3c7;color:#000;padding:10px;border-radius:10px;font-weight:800;text-align:center;margin:8px 0}
+.reg{background:#7c3aed;color:#fff;padding:12px;border-radius:12px;text-align:center;margin-bottom:12px}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head><body>
+<header>📦 GoRide ZW <small>🇿🇼 Harare • REQUESTER OR DRIVER • RAISE / LOWER FARE • $0.50 REG • 5% FEE</small></header>
+<div class="wrap">
+
+<!-- REGISTRATION $0.50 -->
+<div class="reg"><b>🔐 Registration: $0.50 once only</b><br><small>Pay via EcoCash to 077... - Then choose your role below</small><br><input id="regPhone" placeholder="Your EcoCash Number"><button style="background:#fff;color:#7c3aed" onclick="register()">✅ I PAID $0.50 - REGISTER ME</button><div id="regStatus"></div></div>
+
+<!-- ROLE CHOICE -->
+<div class="card"><h3 style="text-align:center">Who are you?</h3><div class="row"><button onclick="show('sender')">👤 I'M REQUESTER<br><small>Customer - I want Bike/Car</small></button><button class="green" onclick="show('courier')">🏍️ I'M RIDER / DRIVER<br><small>Bike or Car Driver</small></button></div><p style="text-align:center;font-size:13px">Status: <span class="live" id="conn">Connecting...</span></p></div>
+
+<!-- REQUESTER / CUSTOMER -->
+<div id="senderSec" class="card">
+<h3>👤 Requester - Choose What You Want</h3>
+<input id="sName" placeholder="Your Name">
+<input id="sPhone" placeholder="Your Phone">
+<input id="sFrom" placeholder="Pickup - e.g. Avondale">
+<input id="sTo" placeholder="Drop-off - e.g. CBD">
+<input id="sKm" type="number" placeholder="Distance KM - e.g. 5" oninput="calcFare()">
+<label><b>What do you want?</b> - Customer chooses:</label>
+<select id="sService">
+<option>🏍️ BIKE - Carry Goods</option>
+<option>🚗 CAR - Carry Goods</option>
+<option>🚗 CAR - Ride - Take ME (Passenger like inDrive)</option>
+<option>📦 + 👤 CAR - Goods + Me Together</option>
+</select>
+<label>Dropdown - Goods Type (if goods):</label>
+<select id="sCat"><option>📄 Documents / Phone</option><option>🍔 Food</option><option>👕 Clothes</option><option>📦 Boxes</option><option>📺 TV / Microwave</option><option>🧊 Fridge / Bed / Sofa</option><option>🧱 Cement</option><option>👤 Just Ride - No Goods</option></select>
+<label>Type what to carry OR just call:</label>
+<textarea id="sGoods" rows="2" placeholder="TYPE... e.g. 1 fridge + 2 cement, OR leave blank and CALL driver"></textarea>
+<div class="row">
+<button onclick="selectVehicle('BIKE')">🏍️ BIKE<br><small>$1 + $0.50/km</small></button>
+<button onclick="selectVehicle('CAR')">🚗 CAR<br><small>$2 + $1/km</small></button>
+</div>
+<p>Selected: <b id="selVeh">None</b></p>
+<div class="price" id="fareBox">Enter KM to see price</div>
+<label><b>💰 YOUR FARE - Raise OR Lower a bit (like inDrive):</b></label>
+<div class="row"><button class="red" onclick="changeFare(-0.5)">- $0.50 LOWER</button><input id="sOffer" type="number" placeholder="Your Offer $"><button class="green" onclick="changeFare(0.5)">+ $0.50 RAISE</button></div>
+<small>Tip: Lower = cheaper but slower. Raise = driver comes FAST!</small>
+<button class="green" onclick="sendGoods()">SEND REQUEST WITH MY OFFER</button>
+<div id="sendStatus"></div>
+<h4>🚗 Available Drivers Like inDrive (<span id="cCount">0</span>) - Pick & CALL!</h4><div id="courierList">Searching...</div>
+</div>
+
+<!-- DRIVER -->
+<div id="courierSec" class="card hidden">
+<h3>🏍️ Rider / Driver - Bike or Car</h3>
+<input id="cName" placeholder="Your Name">
+<input id="cPhone" placeholder="Your Phone">
+<select id="cVeh"><option>🏍️ BIKE - Rider</option><option>🚗 CAR - Driver</option></select>
+<input id="cPlate" placeholder="Plate e.g. AGG 1234">
+<button id="goBtn" class="green" onclick="goOnline()">🟢 GO ONLINE</button>
+<button id="offBtn" class="red hidden" onclick="goOffline()">🔴 GO OFFLINE</button>
+<p>💰 Earnings: <b id="earn">$0</b> (After 5% GoRide fee) • Trips: <b id="delCount">0</b></p>
+<h4>📩 Requests - Accept if you like the Offer!</h4><div id="reqList">No requests yet.</div>
+</div>
+<div class="card"><h3>📍 Live Map - Harare</h3><div id="map"></div></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getDatabase,ref,set,onValue,push,remove,update} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const cfg={apiKey:"AIzaSyDuGOMyQfhs2wzjIWnCq8HMOIWdsyRPncY",authDomain:"goridezw.firebaseapp.com",projectId:"goridezw",storageBucket:"goridezw.firebasestorage.app",messagingSenderId:"20786107712",appId:"1:20786107712:web:9e7fb198867218c4dc96a5",measurementId:"G-937H151Q7H",databaseURL:"https://goridezw-default-rtdb.firebaseio.com"};
+const app=initializeApp(cfg);const db=getDatabase(app);
+document.getElementById('conn').textContent="✅ CONNECTED - LIVE";
+let sel="";let myId=localStorage.getItem('goride_courier')||('cou_'+Date.now());let myEarn=0;let myDel=0;
+let map=L.map('map').setView([-17.8252,31.0335],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+window.register=()=>{let p=document.getElementById('regPhone').value;if(!p){alert("Enter EcoCash number first");return;}document.getElementById('regStatus').innerHTML="✅ Registered! $0.50 received. You can now use app as Requester or Driver!";alert("Welcome! $0.50 registration done!");}
+window.show=(t)=>{document.getElementById('senderSec').classList.toggle('hidden',t!=='sender');document.getElementById('courierSec').classList.toggle('hidden',t!=='courier');}
+window.selectVehicle=(v)=>{sel=v;calcFare();}
+window.calcFare=()=>{let km=parseFloat(document.getElementById('sKm').value)||0;if(!sel||!km){document.getElementById('fareBox').textContent="Choose Bike/Car + Enter KM";return;}let base=sel==='BIKE'?1:2;let perKm=sel==='BIKE'?0.5:1;let total=base+(perKm*km);let fee=total*0.05;document.getElementById('fareBox').innerHTML=`${sel} • ${km}km • Suggested: $${total.toFixed(2)}<br><small>GoRide 5% Fee: $${fee.toFixed(2)} • Driver gets: $${(total-fee).toFixed(2)}</small><br><small>You can LOWER to $${(total-0.5).toFixed(2)} or RAISE to $${(total+1).toFixed(2)} below!</small>`;document.getElementById('sOffer').value=total.toFixed(2);}
+window.changeFare=(d)=>{let o=parseFloat(document.getElementById('sOffer').value)||0;o=Math.max(1,o+d);document.getElementById('sOffer').value=o.toFixed(2);}
+window.sendGoods=()=>{if(!sel){alert("Choose BIKE or CAR!");return;}let km=parseFloat(document.getElementById('sKm').value)||5;let offer=document.getElementById('sOffer').value||"0";let service=document.getElementById('sService').value;let cat=document.getElementById('sCat').value;let det=document.getElementById('sGoods').value;let full=service+" | "+cat+(det?" | "+det:"");let r=push(ref(db,'goods'),{sender:document.getElementById('sName').value||'Requester',phone:document.getElementById('sPhone').value,from:document.getElementById('sFrom').value||'Avondale',to:document.getElementById('sTo').value||'CBD',goods:full,vehicle:sel,km:km,offer:offer,status:'waiting',time:Date.now()});let id=r.key;document.getElementById('sendStatus').innerHTML="<b>✅ Sent! Offer: $"+offer+" for "+km+"km - "+service+"</b>";onValue(ref(db,'goods/'+id),s=>{let v=s.val();if(v&&v.status==='accepted'){document.getElementById('sendStatus').innerHTML="🎉 <b>"+v.courierName+" ACCEPTED your $"+offer+" offer!</b><a class=call href='tel:"+v.courierPhone+"'>📞 CALL "+v.courierName+" NOW</a>";}if(v&&v.status==='delivered'){document.getElementById('sendStatus').innerHTML="✅ DELIVERED! Rate ⭐⭐⭐⭐⭐";}});}
+window.goOnline=()=>{localStorage.setItem('goride_courier',myId);set(ref(db,'couriers/'+myId),{name:document.getElementById('cName').value||'Driver',phone:document.getElementById('cPhone').value,vehicle:document.getElementById('cVeh').value,plate:document.getElementById('cPlate').value||'AGG 0000',online:true});document.getElementById('goBtn').classList.add('hidden');document.getElementById('offBtn').classList.remove('hidden');alert("ONLINE!");}
+window.goOffline=()=>{remove(ref(db,'couriers/'+myId));document.getElementById('goBtn').classList.remove('hidden');document.getElementById('offBtn').classList.add('hidden');}
+window.acceptGoods=(id,offer)=>{update(ref(db,'goods/'+id),{status:'accepted',courierName:document.getElementById('cName').value||'Driver',courierPhone:document.getElementById('cPhone').value,courierVeh:document.getElementById('cVeh').value,courierPlate:document.getElementById('cPlate').value||'AGG 0000'});alert("Accepted $"+offer+"! Call requester!");}
+window.markDelivered=(id,offer)=>{let o=parseFloat(offer)||0;let fee=o*0.05;let gets=o-fee;update(ref(db,'goods/'+id),{status:'delivered'});myDel++;myEarn+=gets;document.getElementById('earn').textContent="$"+myEarn.toFixed(2);document.getElementById('delCount').textContent=myDel;alert("Delivered! You get $"+gets.toFixed(2)+" (GoRide 5% = $"+fee.toFixed(2)+")");}
+onValue(ref(db,'couriers'),s=>{let v=s.val()||{};document.getElementById('cCount').textContent=Object.keys(v).length;document.getElementById('courierList').innerHTML=Object.keys(v).length?Object.keys(v).map(k=>{let d=v[k];return `<div class=item><b>${d.name}</b> - ${d.vehicle} • ${d.plate} ⭐ 4.9<br><span class=badge>● ONLINE</span><a class=call href='tel:${d.phone}'>📞 CALL ${d.name}</a></div>`}).join(''):'No drivers online yet.';});
+onValue(ref(db,'goods'),s=>{let v=s.val()||{};let w=Object.keys(v).filter(k=>v[k].status==='waiting'||v[k].status==='accepted');document.getElementById('reqList').innerHTML=w.length?w.map(k=>{let r=v[k];return `<div class=item><b>${r.sender}</b> - ${r.vehicle} - ${r.km}km - <b>OFFER: $${r.offer}</b><br>📦 ${r.goods}<br>${r.from} → ${r.to}<br><a class=call href='tel:${r.phone}'>📞 CALL REQUESTER</a><button style=margin-top:8px onclick="acceptGoods('${k}','${r.offer}')">ACCEPT $${r.offer}</button><button class=blue style=margin-top:6px onclick="markDelivered('${k}','${r.offer}')">✅ DELIVERED</button></div>`}).join(''):'No requests yet.';});
+</script></body></html>
