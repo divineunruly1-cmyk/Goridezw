@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoRideZw - Bike Delivery</title>
+<style>
+body{font-family:Arial;background:#0a0a0a;padding:15px;color:white}
+.box{background:#111;padding:20px;border-radius:15px;max-width:400px;margin:auto;border:2px solid #7CFF00}
+h1{color:#7CFF00;text-align:center;margin:0}
+p{text-align:center;color:#ccc}
+input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #333;border-radius:10px;background:#222;color:white}
+button{width:100%;padding:14px;background:#7CFF00;color:black;border:none;border-radius:10px;font-size:16px;font-weight:bold}
+.pay{text-align:center;margin-top:15px;display:none;background:white;color:black;padding:15px;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🛵 GoRideZw</h1>
+<p>BIKE DELIVERY ONLY - Harare</p>
+<p>Food • Parcels • Shopping</p>
+
+<label>Your Name</label>
+<input id="name" placeholder="e.g. Tino">
+
+<label>Pickup Location</label>
+<input id="pickup" placeholder="e.g. Budiriro 2">
+
+<label>Delivery Location</label>
+<input id="dropoff" placeholder="e.g. Town, Harare">
+
+<label>Delivery Price ($)</label>
+<select id="price">
+<option value="3">Local Delivery - $3</option>
+<option value="5" selected>Town Delivery - $5</option>
+<option value="10">Far Delivery - $10</option>
+</select>
+
+<button onclick="book()">Book Delivery & Pay Now</button>
+
+<div id="payBox" class="pay">
+<h3 id="summary"></h3>
+<p>Pay with EcoCash / ZimSwitch / InnBucks:</p>
+<a href='https://www.paynow.co.zw/Payment/Link/?q=c2VhcmNoPW11Y2hlbmdpZHlsYW4lNDBnbWFpbC5jb20mYW1vdW50PTUuMDAmcmVmZXJlbmNlPUdvUmlkZVp3Jmw9MQ%3d%3d' target='_blank'><img src='https://www.paynow.co.zw/Content/Buttons/Medium_buttons/button_pay-now_medium.png' style='border:0' /></a>
+<p style="font-size:12px">After paying, send screenshot on WhatsApp</p>
+<a href="https://wa.me/263782613794" style="display:block;background:#25D366;color:white;padding:12px;border-radius:10px;text-decoration:none;margin-top:10px">Send on WhatsApp 0782613794</a>
+</div>
+</div>
+
+<script>
+function book(){
+  var n=document.getElementById('name').value;
+  var p=document.getElementById('pickup').value;
+  var d=document.getElementById('dropoff').value;
+  var price=document.getElementById('price').value;
+  if(!n||!p||!d){alert('Fill Name, Pickup, Delivery!');return;}
+  document.getElementById('summary').innerText = n + ': ' + p + ' → ' + d + ' - $' + price;
+  document.getElementById('payBox').style.display='block';
+  alert('Delivery Booked! Now tap Pay Now!');
+}
+</script>
+</body>
+</html>
