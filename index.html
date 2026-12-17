@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoRide ZW 🇿🇼</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#fff7ed;color:#111}
+.hero{background:linear-gradient(135deg,#16a34a,#facc15);padding:20px 18px;border-radius:0 0 28px 28px;color:#fff}
+.hero h1{font-size:28px;margin:0}.wrap{max-width:480px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 4px 20px rgba(0,0,0,.06);border:1px solid #fde68a}
+input,textarea,select{width:100%;padding:13px;border-radius:12px;border:1.5px solid #fed7aa;background:#fffbeb;margin:6px 0;font-size:15px}
+button{width:100%;padding:14px;border-radius:14px;border:0;background:#111;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+button.green{background:#16a34a;color:#fff}button.red{background:#ef4444;color:#fff}
+.row{display:flex;gap:8px;margin-bottom:6px}.row>*{flex:1}
+.tabBtn{background:#fef3c7;color:#111;border:1px solid #fde68a;padding:12px 8px;font-size:14px}
+.tabBtn.green{background:#16a34a;color:#fff;border-color:#16a34a}.hidden{display:none!important}
+.photoBox{border:2px dashed #f59e0b;border-radius:14px;padding:14px;text-align:center;background:#fffbeb;margin:6px 0;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.chips button{width:auto;background:#fef3c7;color:#111;border:1px solid #fde68a;padding:10px 14px;border-radius:20px;font-size:14px}
+.chips button.on{background:#16a34a;color:#fff}
+.priceCard{display:none;background:#111;color:#fff;border-radius:18px;padding:14px;text-align:center;margin:12px 0}
+.priceCard .big{font-size:32px;font-weight:900;color:#facc15}
+.item{background:#fffbeb;border-radius:12px;padding:12px;margin:8px 0;border:1px solid #fed7aa}
+a.call{display:block;text-align:center;background:#16a34a;color:#fff;padding:12px;border-radius:10px;text-decoration:none;font-weight:800;margin-top:8px}
+#map{height:180px;border-radius:16px;overflow:hidden;margin:8px 0;z-index:1;border:1px solid #fed7aa}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fff;border-bottom:1px solid #fde68a}
+.topbar button{width:38px;height:38px;border-radius:50%;border:1px solid #ddd;background:#fff;color:#111;padding:0;font-size:18px}
+.menu{position:fixed;top:58px;right:12px;background:#fff;border-radius:14px;padding:8px;z-index:1000;width:260px;box-shadow:0 10px 30px rgba(0,0,0,.15);border:1px solid #fde68a}
+.menu div{padding:13px;border-bottom:1px solid #eee;cursor:pointer;font-weight:600}.menu div:last-child{border-bottom:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;display:flex;align-items:flex-end}
+.modal>div{background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px;max-height:85vh;overflow:auto;position:relative}
+.closeX{position:absolute;top:10px;right:10px;width:40px!important;height:40px;background:#ef4444!important;color:#fff!important;border-radius:50%!important;font-size:18px;padding:0!important}
+.howItem{background:#fffbeb;border-radius:12px;padding:12px;margin:8px 0;border:1px solid #fed7aa;font-size:14px}
+.walletBar{background:#111;color:#fff;padding:10px;border-radius:12px;text-align:center;margin:10px 0}
+.walletBar b{color:#facc15}
+</style>
+</head>
+<body>
+<div class="topbar"><b>GoRide <span style="color:#16a34a">ZW</span> 🇿🇼</b><button onclick="toggleMenu()">⋮</button></div>
+<div id="menu" class="menu hidden">
+<div onclick="openHow()">📖 How App Works</div>
+<div onclick="openTopUp()">💰 Top Up $5 - Paynow</div>
+<div onclick="openSafety()">🚨 Safety Centre</div>
+<div onclick="showDriverDash()">🏍️ Driver Dashboard</div>
+<div onclick="openTrips()">🕐 My Trips</div>
+<div onclick="openProfile()">👤 My Profile</div>
+<div onclick="window.open('https://wa.me/263782613794')">💬 Help (WhatsApp)</div>
+</div>
+
+<div id="welcome" class="wrap">
+<div class="hero"><h1>Welcome to<br>GoRide ZW 🇿🇼</h1><p>Send anything in Harare. Fast. Fair.</p><div style="font-size:48px">🏍️💨</div></div>
+<div class="card" style="margin-top:14px;text-align:center"><h3>Who are you?</h3><button class="green" onclick="openReg('customer')">👤 I'm a Customer</button><button style="margin-top:10px" onclick="openReg('driver')">🏍️ I'm a Driver</button></div>
+</div>
+
+<div id="regBox" class="wrap hidden"><div class="card"><h3 id="regTitle">Registration</h3><input id="rName" placeholder="Full Name"><input id="rPhone" type="tel" placeholder="Phone Number (e.g. 0771234567)"><label><b>📸 Your Photo</b></label><div class="photoBox" onclick="document.getElementById('rPhoto').click()">Tap to upload<input id="rPhoto" type="file" accept="image/*" style="display:none" onchange="previewImg(this,'prevPhoto')"><div id="prevPhoto"></div></div><label><b>🪪 Photo ID</b></label><div class="photoBox" onclick="document.getElementById('rID').click()">Tap to upload ID<input id="rID" type="file" accept="image/*" style="display:none" onchange="previewImg(this,'prevID')"><div id="prevID"></div></div><div id="driverExtra" class="hidden"><label><b>Driver's Licence</b></label><div class="photoBox" onclick="document.getElementById('rLic').click()">Upload Licence<input id="rLic" type="file" accept="image/*" style="display:none" onchange="previewImg(this,'prevLic')"><div id="prevLic"></div></div><input id="rPlate" placeholder="Plate - e.g. AGG 1234"><select id="rVeh"><option value="BIKE">🏍️ Bike</option></select><input id="rArea" placeholder="Area - e.g. Budiriro, Harare"></div><button class="green" style="margin-top:8px" onclick="finishReg()">✅ Create Account</button></div></div>
+
+<div id="mainApp" class="wrap hidden">
+<div class="hero"><h1>Send Anything<br>in Harare.</h1><p id="helloUser">Hi!</p></div>
+<div class="walletBar">🏍️ Rider Wallet: <b>$<span id="topBal">0.00</span></b> <span id="walletStatus"></span></div>
+<div class="card" style="margin-top:14px">
+<div class="row"><button class="tabBtn green" onclick="setTab('BIKE',this)">🏍️ Bike</button><button class="tabBtn" onclick="setTab('RIDE',this)">👤 Ride</button></div>
+<input id="sFrom" placeholder="Pick up from (e.g. Budiriro 2)" oninput="tryPrice()">
+<input id="sTo" placeholder="Deliver to (type or tap map)" oninput="showSugg(this.value)" onfocus="showSugg(this.value)"><div id="suggBox"></div><div id="map"></div>
+<div id="goodsSection"><label><b>What's inside?</b></label><div class="chips" id="chips"><button class="on" onclick="pickChip(this,'Documents')">📄 Documents</button><button onclick="pickChip(this,'Food')">🍔 Food</button><button onclick="pickChip(this,'Clothes')">👕 Clothes</button><button onclick="pickChip(this,'Boxes')">📦 Boxes</button><button onclick="pickChip(this,'TV / Fridge')">📺 TV / Fridge</button><button onclick="pickChip(this,'Cement')">🧱 Cement</button></div><textarea id="sGoods" rows="2" placeholder="Details..."></textarea></div>
+<div id="priceCard" class="priceCard"><div>✨ YOUR PRICE</div><div class="big" id="fareBig">$0.00</div><div id="fareDetail" style="font-size:13px">Locked 🔒</div><div style="display:flex;gap:10px;justify-content:center;margin-top:8px"><button onclick="changeFare(-0.5)" style="width:46px;background:#facc15;color:#000">−</button><button onclick="changeFare(0.5)" style="width:46px;background:#facc15;color:#000">+</button></div></div>
+<button class="green" onclick="sendGoods()">Find My Driver →</button><button class="red" style="margin-top:8px" onclick="cancelRide()">Cancel</button><div id="sendStatus" style="margin-top:10px;font-weight:bold"></div><div id="courierList"></div>
+</div>
+<div id="driverBox" class="card hidden"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Driver Dashboard</h3><span style="font-weight:bold;color:#16a34a">Wallet: $<span id="dashBal">0.00</span></span></div><p style="font-size:13px;color:#666">Top Up $5 to see rides. 5% fee deducted when you FINISH a ride. Fee based on KM / Fare.</p><button id="goBtn" class="green" onclick="goOnline()">Go Online 🟢</button><button id="offBtn" class="red hidden" onclick="goOffline()">Go Offline 🔴</button><div id="reqList" style="margin-top:10px"></div></div>
+</div>
+
+<div id="howModal" class="modal hidden" onclick="if(event.target===this)closeAll()"><div><button class="closeX" onclick="closeAll()">✕</button><h3>📖 How App Works</h3><div class="howItem"><b>🏍️ 1. Bike</b><br>Small goods, fast. Documents, food, clothes.</div><div class="howItem"><b>👤 2. Ride</b><br>Bike picks YOU.</div><div class="howItem"><b>💰 3. Price</b><br>Type pickup + drop-off → Price appears. Based on KM.</div><div class="howItem"><b>🏍️ 4. Driver Wallet</b><br>Driver Top Up $5 via Paynow in ⋮ menu → Balance $5 shows on phone → Can see rides. When ride finishes, 5% of fare deducted. Example: 10km = $5 fare → Fee $0.25 → Balance $4.75.</div><div class="howItem"><b>📞 5. Call Driver</b><br>After Accept, tap CALL.</div><button style="background:#eee;color:#000;margin-top:8px" onclick="closeAll()">Close ✕</button></div></div>
+
+<div id="topupModal" class="modal hidden" onclick="if(event.target===this)closeAll()"><div><button class="closeX" onclick="closeAll()">✕</button><h3>💰 Top Up $5 - Rider Wallet</h3><p style="font-size:13px">Pay $5 with Paynow to unlock rides. Your $
