@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoRideZw - Rider Wallet</title>
+<style>
+body{font-family:Arial;background:#0a0a0a;padding:15px;color:white}
+.box{background:#111;padding:20px;border-radius:15px;max-width:420px;margin:auto;border:2px solid #7CFF00}
+h1{color:#7CFF00;text-align:center;margin:0}
+.balance{background:#7CFF00;color:black;padding:15px;border-radius:10px;text-align:center;font-size:22px;font-weight:bold;margin:10px 0}
+input,select{width:100%;padding:12px;margin:8px 0;border-radius:10px;background:#222;color:white;border:1px solid #333}
+button{width:100%;padding:14px;background:#7CFF00;color:black;border:none;border-radius:10px;font-weight:bold;margin:5px 0}
+.ride{background:#222;padding:12px;border-radius:10px;margin:8px 0}
+.locked{background:#333;color:#999;padding:20px;text-align:center;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🛵 GoRideZw RIDER</h1>
+<p style="text-align:center">Bike Delivery - Rider Wallet</p>
+
+<label>Rider Name</label>
+<input id="riderName" placeholder="e.g. Tino - Bike 01">
+
+<div class="balance">Wallet Balance: $<span id="bal">0.00</span></div>
+<p style="text-align:center;font-size:12px">Top Up $5 to unlock rides!</p>
+
+<button onclick="topup()">TOP UP $5 - Pay with Paynow</button>
+<a href='https://www.paynow.co.zw/Payment/Link/?q=c2VhcmNoPW11Y2hlbmdpZHlsYW4lNDBnbWFpbC5jb20mYW1vdW50PTUuMDAmcmVmZXJlbmNlPUdvUmlkZVp3Jmw9MQ%3d%3d' target='_blank' style="display:block;text-align:center;background:white;color:black;padding:10px;border-radius:10px;text-decoration:none;margin:5px 0">Pay $5 Now - EcoCash / ZimSwitch</a>
+<button onclick="confirmTopup()" style="background:white">I Have Paid $5 - Add to My Wallet</button>
+
+<div id="rides"></div>
+
+<div style="margin-top:15px;background:#222;padding:12px;border-radius:10px">
+<h3>Finish Ride - Deduct 5%</h3>
+<label>Kilometers (KM)</label>
+<input id="km" type="number" placeholder="e.g. 10">
+<p style="font-size:12px">Fare = KM x $0.50. Example: 10km = $5 fare. Fee = 5% = $0.25</p>
+<button onclick="finishRide()">Finish Ride - Deduct Fee</button>
+<p id="lastRide"></p>
+</div>
+
+<p style="font-size:12px;text-align:center">Customer pays rider directly in cash / EcoCash.<br>GoRideZw only deducts 5% from wallet.</p>
+</div>
+
+<script>
+let bal = parseFloat(localStorage.getItem('goride_bal') || '0');
+function showBal(){document.getElementById('bal').innerText = bal.toFixed(2);
+  let r=document.getElementById('rides');
+  if(bal <= 0){
+    r.innerHTML = '<div class="locked">🔒 LOCKED<br>Top Up $5 to see rides!</div>';
+  } else {
+    r.innerHTML = '<h3>Available Rides:</h3>'+
+    '<div class="ride">📦 Budiriro 2 → Town - 10km - $5 <br><button onclick="alert(\'Ride Accepted!\')">Accept Ride</button></div>'+
+    '<div class="ride">📦 Avondale → CBD - 5km - $3 <br><button onclick="alert(\'Ride Accepted!\')">Accept Ride</button></div>'+
+    '<div class="ride">📦 Borrowdale → Airport - 20km - $10 <br><button onclick="alert(\'Ride Accepted!\')">Accept Ride</button></div>';
+  }
+}
+function topup(){alert('Pay $5 on Paynow, then tap I Have Paid!');}
+function confirmTopup(){
+  bal += 5; localStorage.setItem('goride_bal', bal); showBal();
+  alert('Wallet topped up! Balance: $'+bal.toFixed(2));
+}
+function finishRide(){
+  let km = parseFloat(document.getElementById('km').value);
+  if(!km){alert('Enter KM!');return;}
+  let fare = km * 0.50;
+  let fee = fare * 0.05;
+  if(bal < fee){alert('Not enough balance! Top Up!');return;}
+  bal -= fee; localStorage.setItem('goride_bal', bal); showBal();
+  document.getElementById('lastRide').innerText = 'Ride: '+km+'km | Fare $'+fare.toFixed(2)+' | Fee 5% $'+fee.toFixed(2)+' deducted | New Balance $'+bal.toFixed(2);
+}
+showBal();
+</script>
+</body>
+</html>
